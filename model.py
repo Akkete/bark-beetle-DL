@@ -119,7 +119,7 @@ def train_model(param, model, device, dataloaders, num_epochs, trial=None):
     best_model_loss_wts = copy.deepcopy(model.state_dict())
     best_model_acc_wts = copy.deepcopy(model.state_dict())
 
-     # Calculate class weights for weighted cross entropy loss
+    # Calculate class weights for weighted cross entropy loss
     all_labels = []
     for images, labels, ids in dataloaders['train']:
         all_labels.append(labels)
@@ -170,7 +170,6 @@ def train_model(param, model, device, dataloaders, num_epochs, trial=None):
                         loss.backward()
                         optimizer.step()
 
-               
                 # statistics
                 running_loss += loss.item() * images.size(0)            
 
@@ -179,7 +178,7 @@ def train_model(param, model, device, dataloaders, num_epochs, trial=None):
             if phase == 'train':
                 loss_history.append((epoch, epoch_loss))
                 print(f"\nTraining loss = {loss_history[-1]}")
-	
+
             if phase == 'val':
                 oa, precision, recall, f1 = val_model(model, device, dataloaders[phase])
                 epoch_acc = oa
@@ -203,7 +202,7 @@ def train_model(param, model, device, dataloaders, num_epochs, trial=None):
     optim_wts = copy.deepcopy(model.state_dict())
     # load best model weights
     model.load_state_dict(best_model_loss_wts)
-    
+
     return model, loss_history, val_losses, optim_wts, best_model_loss_wts, best_model_acc_wts
 
 
@@ -216,17 +215,17 @@ def val_model(model, device, val_dl):
 
     with torch.no_grad():
         for idx, (images, labels, ids) in enumerate(val_dl):
-          images, labels = images.to(device), labels.to(device)
-          outputs = model(images)
-          outputs = outputs.cpu().detach().numpy()
-          actual = labels.cpu().numpy()
-          predicted = np.argmax(outputs, axis=1)
-          actual = actual.reshape((len(actual), 1))
-          predicted = predicted.reshape((len(predicted), 1))
-          predictions.append(predicted)
-          ground_truths.append(actual)
-          total += labels.size(0)
-          correct += accuracy_score(actual, predicted, normalize=False)
+            images, labels = images.to(device), labels.to(device)
+            outputs = model(images)
+            outputs = outputs.cpu().detach().numpy()
+            actual = labels.cpu().numpy()
+            predicted = np.argmax(outputs, axis=1)
+            actual = actual.reshape((len(actual), 1))
+            predicted = predicted.reshape((len(predicted), 1))
+            predictions.append(predicted)
+            ground_truths.append(actual)
+            total += labels.size(0)
+            correct += accuracy_score(actual, predicted, normalize=False)
 
     predictions, ground_truths = np.vstack(predictions), np.vstack(ground_truths)
     oa = correct / total # overall accuracy
@@ -246,17 +245,17 @@ def test_model(model, device, test_dl):
     ground_truths = []
     with torch.no_grad():
         for idx, (images, labels, ids) in enumerate(test_dl):
-          images, labels = images.to(device), labels.to(device)
-          outputs = model(images)
-          outputs = outputs.cpu().detach().numpy()
-          actual = labels.cpu().numpy()
-          predicted = np.argmax(outputs, axis=1)
-          actual = actual.reshape((len(actual), 1))
-          predicted = predicted.reshape((len(predicted), 1))
-          predictions.append(predicted)
-          ground_truths.append(actual)
-          total += labels.size(0)
-          correct += accuracy_score(actual, predicted, normalize=False)
+            images, labels = images.to(device), labels.to(device)
+            outputs = model(images)
+            outputs = outputs.cpu().detach().numpy()
+            actual = labels.cpu().numpy()
+            predicted = np.argmax(outputs, axis=1)
+            actual = actual.reshape((len(actual), 1))
+            predicted = predicted.reshape((len(predicted), 1))
+            predictions.append(predicted)
+            ground_truths.append(actual)
+            total += labels.size(0)
+            correct += accuracy_score(actual, predicted, normalize=False)
 
     predictions, ground_truths = np.vstack(predictions), np.vstack(ground_truths)
     oa = correct / total # overall accuracy
@@ -294,7 +293,7 @@ def visualize_model(model, device, folder, dataloaders, mode = 'rgb', num_images
     model.eval()
     images_so_far = 0
     plt.figure(figsize=(10, 10))
-    
+
     with torch.no_grad():
         for (images, labels) in iter(dataloaders['val']):
             images = images.to(device)
@@ -321,7 +320,7 @@ def visualize_model(model, device, folder, dataloaders, mode = 'rgb', num_images
                         plt.clf()
                         model.train(mode=was_training)
                         return
-    
+
     model.train(mode=was_training)
 
 
@@ -348,7 +347,7 @@ def get_representations(model, dl, device):
                 predictions.append(p)
             labels.append(y)
             ids.append(id)
-        
+
     outputs = torch.cat(outputs, dim = 0)
     labels = torch.cat(labels, dim = 0)
     ids = torch.cat(ids, dim=0)
@@ -361,7 +360,7 @@ def plot_representations(data, labels, classes, folder, fig_name, n_images = Non
     if n_images is not None:
         data = data[:n_images]
         labels = labels[:n_images]
-        
+
     fig = plt.figure(figsize = (10, 10))
     ax = fig.add_subplot(111)
     scatter = ax.scatter(data[:, 0], data[:, 1], c = labels, cmap = 'tab10')
@@ -375,11 +374,8 @@ def get_tsne(data, n_components = 2, n_images = None):
     
     if n_images is not None:
         data = data[:n_images]
-        
+
     tsne = manifold.TSNE(n_components = n_components, random_state = 0)
     tsne_data = tsne.fit_transform(data)
     return tsne_data
-
-
-        
 

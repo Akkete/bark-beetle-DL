@@ -15,7 +15,7 @@ from torch import reshape
 #inspired by Ji, M.; Liu, L.; Du, R.; Buchroithner, M.F. 
 #A Comparative Study of Texture and Convolutional Neural Network Features for Detecting Collapsed Buildings After Earthquakes Using Pre- and Post-Event Satellite Imagery. 
 #Remote Sens. 2019, 11, 1202. https://doi.org/10.3390/rs11101202
- 
+
 
 # Kirsi's 2D-CNN
 class CNN2D(nn.Module):
@@ -40,7 +40,7 @@ class CNN2D(nn.Module):
             nn.ReLU(),
             nn.Dropout(params["dropout"]),
             nn.Linear(64, classes))
- 
+
     def forward(self, x):
         out = self.layer1(x)
         out = torch.flatten(out, 1) 
@@ -74,7 +74,7 @@ class CNN1_3D(nn.Module):
             nn.ReLU(),
             nn.Dropout(params["dropout"]),
             nn.Linear(64, classes))
- 
+
     def forward(self, x):
         x = torch.unsqueeze(x, 1)
         out = self.layer1(x)
@@ -130,7 +130,7 @@ class CNN3_3D(nn.Module):
             nn.Linear(1024,classes)
             #nn.Softmax()
         )
- 
+
     def forward(self, x):
         x = torch.unsqueeze(x, 1)
         out = self.layer1(x)
@@ -166,7 +166,7 @@ class CNN4_3D(nn.Module):
             nn.Dropout(params["dropout"]),
             nn.Linear(64, classes)
         )
- 
+
     def forward(self, x):
         x = torch.unsqueeze(x, 1)
         out = self.layer1(x)
@@ -196,7 +196,7 @@ class CNN1_2D3D(nn.Module):
             nn.Linear(16*16*200, 250),
             nn.Linear(250,classes)
         )
- 
+
     def forward(self, x):
         out = self.layer1(x)
         out = torch.unsqueeze(out, 2)
@@ -242,7 +242,6 @@ class CNN2_2D3D(nn.Module):
             nn.Linear(32, 16), 
             nn.Linear(16, classes)
         )
-
 
     def forward(self, x):
         x = torch.unsqueeze(x, 1)
@@ -307,7 +306,7 @@ class Hyper3DNet(nn.Module):
                 nn.ReLU(),
                 nn.Dropout(params["dropout"]),
                 nn.Linear(256, classes))
-     
+
     def forward(self, x):
         #print("x", x.size())
         x = torch.unsqueeze(x, 1)
@@ -343,7 +342,7 @@ class Hyper3DNet(nn.Module):
 '''
 #ILKKA PÖLÖNEN Keras implementation
 def Hyper3DNet():
- 
+
     def featurextractor(cube,nro):
         
         tensor = Conv3D(nro,kernel_size=(3,3,5),strides=(1,1,1),padding='same')(cube)
@@ -389,6 +388,3 @@ def Hyper3DNet():
     return model
 
 # Morales et al. "Reduced-cost hyperspectral convolutional neural networks" https://www.cs.montana.edu/sheppard/pubs/jars-2020.pdf'''
-
- 
-

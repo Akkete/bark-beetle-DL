@@ -130,7 +130,6 @@ def objective(trial, result_path):
     # Number of input channels
     in_channels = train_dataset[0][0].shape[0]
 
-
     # Use multiple GPU's if available
     if torch.cuda.device_count() > 1:
         print('Use multiple GPUs')
@@ -194,7 +193,7 @@ def main():
 
     if not os.path.exists(args.optimizer_output_dir):
         os.mkdir(args.optimizer_output_dir)
-   
+
     result_path = create_exp_dir(args)
         
     optuna.logging.get_logger("optuna").addHandler(logging.StreamHandler(sys.stdout))

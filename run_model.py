@@ -43,7 +43,7 @@ def create_exp_dir(args):
             except FileExistsError:
                 # If the directory already exists, increment the number and try again
                 exp_number += 1
-    
+
 
 def main():
     print("Script started at: ")
@@ -54,7 +54,7 @@ def main():
 
     if not os.path.exists(args.output_dir):
         os.mkdir(args.output_dir)
-   
+
     result_path = create_exp_dir(args)
         
     seed = args.seed
