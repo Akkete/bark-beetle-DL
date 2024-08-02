@@ -18,9 +18,7 @@ import torchvision
 
 # data frame to csv for creating a torch Dataset
 class CombinationDataset(Dataset):
-    def __init__(self, rgb_dir, hsi_dir, msi_dir, data_file, channels, img_size, transform=None, target_transform=None, normalize=True):
-              
-        
+    def __init__(self, rgb_dir, hsi_dir, msi_dir, data_file, channels, img_size, transform=None, target_transform=None, normalize=True):   
         self.data_file = data_file
         self.normalize = normalize
         self.channels = channels
@@ -76,7 +74,7 @@ class CombinationDataset(Dataset):
         
     def __len__(self):
         return len(self.data['class'])
-     
+    
     def __getitem__(self, idx):
         image = self.data['image'][idx]
         label = self.data['class'][idx]
@@ -87,17 +85,25 @@ class CombinationDataset(Dataset):
             label = self.target_transform(label)
         return image, label, id
     
-    
-def groupById(dataframe): return pd.DataFrame(dataframe.groupby(dataframe.applymap(lambda filename: filename.split('id')).iloc[:,0].map(lambda string: string[1]))) 
+def groupById(dataframe): 
+    return pd.DataFrame(dataframe.groupby(
+        dataframe
+            .applymap(lambda filename: filename.split('id'))
+            .iloc[:,0].map(lambda string: string[1])
+    )) 
 
-def groupByN(dataframe): return pd.DataFrame(dataframe.groupby(dataframe.applymap(lambda filename: filename.split('id')[0].split('n')[1]).iloc[:,0]))
+def groupByN(dataframe): 
+    return pd.DataFrame(dataframe.groupby(
+        dataframe
+            .applymap(lambda filename: filename.split('id')[0]
+            .split('n')[1]).iloc[:,0]
+    ))
 
 # Aux function for filtering integers from a string for ordering by ID
 def filter_ints(string): 
             ints = [int(i) for i in filter(lambda s: s.isdigit(), string)]
             return int("".join(map(str, ints)))
     
-
 # convert images to correct format (float32) and resize images to square shapes
 def rescale(datadir, filename, img_size):
     dataset = rasterio.open(os.path.join(datadir, filename))
@@ -146,8 +152,6 @@ def rescale_hsi(datadir, filename, img_size):
     im_resized = cv2.resize(im, (img_size, img_size))
     return im_resized
 
-
-  
 def hsi_df(hsi_dir, channels, img_size): 
     
     # define dataframe for hsi filenames
@@ -213,7 +217,7 @@ def rgb_df(rgb_dir, img_size):
     
     # Map corresponding images to arrays with values between [0, 1]
     rgb_images['image'] = rgb_images['filename'].map(lambda filename: np.array(rescale(rgb_dir, filename, img_size)))
- 
+
     #rgb_images['image'] = rgb_images['filename'].map(lambda filename: np.array(Image.open(os.path.join(rgb_dir, filename)).convert('RGB'))/255)
     rgb_images['image'] = rgb_images['image'].map(lambda array: (np.nan_to_num(np.where(array<0, 0, array))))
     
@@ -228,8 +232,6 @@ def pad_to_size(df, size):
     return df.map(lambda array: np.pad(array, ((math.floor((size-array.shape[0])/2), math.ceil((size-array.shape[0])/2)), 
         (math.floor((size-array.shape[1])/2), math.ceil((size-array.shape[1])/2)), (0,0))))
 
-
-
 def stack_hsi(hsi_dir, filenames, img_size):
     
     # Map filenames to corresponding images with PIL and further to numpy arrays
@@ -241,6 +243,5 @@ def stack_hsi(hsi_dir, filenames, img_size):
     #print(hsi.shape)
     # Stack image arrays of each ID to form a 36 x [img height] x [img width] images
     #hsi = hsi.map(np.array(arrays.squeeze())).transpose(1,2,0)
-    
     
     return hsi
