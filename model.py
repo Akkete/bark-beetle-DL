@@ -136,7 +136,11 @@ def train_model(param, model, device, dataloaders, num_epochs, trial=None):
 
     optimizer = torch.optim.AdamW(model.parameters(), lr=param['learning_rate'], weight_decay=param['weight_decay'])
 
-    for epoch in tqdm(range(num_epochs)):
+    t = tqdm(
+        range(num_epochs), 
+        desc=f"Training {model._get_name()} | Loss: train: -.---, val: -.--- |"
+    )
+    for epoch in t:
 
         # Each epoch has a training and validation phase
         for phase in ['train', 'val']:
@@ -177,7 +181,6 @@ def train_model(param, model, device, dataloaders, num_epochs, trial=None):
 
             if phase == 'train':
                 loss_history.append((epoch, epoch_loss))
-                print(f"\nTraining loss = {loss_history[-1]}")
 
             if phase == 'val':
                 oa, precision, recall, f1 = val_model(model, device, dataloaders[phase])
@@ -193,7 +196,11 @@ def train_model(param, model, device, dataloaders, num_epochs, trial=None):
                     best_val_acc = epoch_acc
                     best_model_acc_wts = copy.deepcopy(model.state_dict())
                 val_losses.append((epoch, epoch_loss))
-                print(f"Validation loss = {val_losses[-1]}")
+        t.set_description(
+            f"Training {model._get_name()} | "
+            f"Loss: train: {loss_history[-1][1]:.3f}, "
+            f"val: {val_losses[-1][1]:.3f}|"
+        )
 
     time_elapsed = time.time() - since
     print('Training complete in {:.0f}m {:.0f}s'.format(time_elapsed // 60, time_elapsed % 60))
