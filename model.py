@@ -199,7 +199,7 @@ def train_model(param, model, device, dataloaders, num_epochs, num_classes, tria
         t.set_description(
             f"Training {model._get_name()} | "
             f"Loss: train: {loss_history[-1][1]:.3f}, "
-            f"val: {val_losses[-1][1]:.3f}|"
+            f"val: {val_losses[-1][1]:.3f} |"
         )
 
     time_elapsed = time.time() - since
@@ -236,9 +236,9 @@ def val_model(model, device, val_dl, num_classes):
 
     predictions, ground_truths = np.vstack(predictions), np.vstack(ground_truths)
     oa = correct / total # overall accuracy
-    precision = precision_score(ground_truths, predictions, average=None, labels=list(range(num_classes)), zero_division = 0)
-    recall = recall_score(ground_truths, predictions, average=None, labels =list(range(num_classes)), zero_division = 0)
-    f1 = np.divide(2*np.multiply(precision, recall), precision+recall+1)
+    precision = precision_score(ground_truths, predictions, average=None, labels=list(range(num_classes)), zero_division=0)
+    recall = recall_score(ground_truths, predictions, average=None, labels=list(range(num_classes)), zero_division=0)
+    f1 = f1_score(ground_truths, predictions, average=None, labels=list(range(num_classes)), zero_division=0)
 
     return oa, precision, recall, f1   
 
@@ -266,9 +266,10 @@ def test_model(model, device, test_dl, num_classes):
 
     predictions, ground_truths = np.vstack(predictions), np.vstack(ground_truths)
     oa = correct / total # overall accuracy
-    precision = precision_score(ground_truths, predictions, average=None, labels=list(range(num_classes)))
-    recall = recall_score(ground_truths, predictions, average=None, labels =list(range(num_classes)))
-    f1 = np.divide(2*np.multiply(precision, recall), precision+recall)
+    precision = precision_score(ground_truths, predictions, average=None, labels=list(range(num_classes)), zero_division=0)
+    recall = recall_score(ground_truths, predictions, average=None, labels=list(range(num_classes)), zero_division=0)
+    f1 = f1_score(ground_truths, predictions, average=None, labels=list(range(num_classes)), zero_division=0)
+
 
 
     return oa, precision, recall, f1
