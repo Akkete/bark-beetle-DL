@@ -143,7 +143,16 @@ def main():
     learning_rate = float(args.learning_rate)
     weight_decay = float(args.weight_decay)
 
-    train_dataset, test_dataset, val_dataset = create_datasets(train_img_dir, train_label_dir, test_img_dir, test_label_dir, val_img_dir, val_label_dir, img_size, mode=datatype)
+    train_dataset, test_dataset, val_dataset = create_datasets(
+        train_img_dir, 
+        train_label_dir, 
+        test_img_dir, 
+        test_label_dir, 
+        val_img_dir, 
+        val_label_dir, 
+        img_size, 
+        mode=datatype
+    )
 
     # Number of input channels
     in_channels = train_dataset[0][0].shape[0]
