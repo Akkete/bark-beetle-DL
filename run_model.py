@@ -190,7 +190,7 @@ def main():
     plt.plot(*zip(*loss_hist))
     plt.legend(['Validation loss', 'Training loss'])
     #plt.show()
-    plt.savefig(result_path +'\curve.png')
+    plt.savefig(result_path + '/curve.png')
     plt.close()
 
     if not os.path.exists(os.path.join(result_path, 'weights')):
