@@ -106,6 +106,9 @@ def main():
     else:
         print("Incorrect datatype")
 
+    # Possibility to override img size
+    if args.img_size:
+        img_size = int(args.img_size)
 
     # Initialize model
     if model_str == 'vgg':
@@ -130,7 +133,6 @@ def main():
     val_img_dir = os.path.join(datadir, "val")
     val_label_dir = os.path.join(datadir, "val_labels.csv")
 
-
     if weights:
         # Load model
         model.load_state_dict(torch.load(weights))
@@ -142,6 +144,7 @@ def main():
     epochs = int(args.epochs)
     learning_rate = float(args.learning_rate)
     weight_decay = float(args.weight_decay)
+    do_data_augmentation = not args.no_data_augmentation
 
     train_dataset, test_dataset, val_dataset = create_datasets(
         train_img_dir, 
@@ -151,7 +154,8 @@ def main():
         val_img_dir, 
         val_label_dir, 
         img_size, 
-        mode=datatype
+        data_augmentation=do_data_augmentation,
+        mode=datatype,
     )
 
     # Number of input channels

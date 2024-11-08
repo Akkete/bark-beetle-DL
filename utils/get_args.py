@@ -15,6 +15,8 @@ def get_args():
     parser.add_argument('--exp', default='', help='Name of experiment.')
     parser.add_argument('--output_dir', default='outputs', help='Output dir for results.')
     parser.add_argument('--optimizer_output_dir', default='optimizer_outputs', help='Output dir for optimizer results.')
+    parser.add_argument('--no-data-augmentation', action='store_true', help='Do not apply data-augmentation.')
+    parser.add_argument('--img-size', help='Override image size.')
 
     parser.add_argument(
         "opts",
