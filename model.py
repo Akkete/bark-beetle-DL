@@ -30,7 +30,6 @@ from combination_dataset import CombinationDataset
 import optuna
 
 
-
 # Training, validation and test datasets
 def create_datasets(img_dir, data_dir, test_img_dir, test_data_dir, val_img_dir, val_data_dir, img_size, data_augmentation=True, mode='rgb'):
 
@@ -96,16 +95,27 @@ def load_data(train_dataset, val_dataset, train_batch_size, pin_memory=True, num
     #val_sampler = SubsetRandomSampler(val_idx)
 
     # PyTorchDataloader for training and validation
-    train_dataloader = DataLoader(train_dataset, batch_size=train_batch_size,
-                                num_workers=num_workers, pin_memory=pin_memory)
+    train_dataloader = DataLoader(
+        train_dataset, 
+        batch_size=train_batch_size,
+        num_workers=num_workers, 
+        pin_memory=pin_memory,
+        shuffle=True,
+    )
 
-    val_dataloader = DataLoader(val_dataset, batch_size=val_batch_size,
-                                    num_workers=num_workers, pin_memory=pin_memory)
+    val_dataloader = DataLoader(
+        val_dataset, 
+        batch_size=val_batch_size,
+        num_workers=num_workers, 
+        pin_memory=pin_memory,
+        shuffle=True,
+    )
 
     # Dataloaders dict for training-validation-loop
     dataloaders = {'train': train_dataloader, 'val': val_dataloader}
 
     return dataloaders
+
 
 # Train and evaluate the accuracy of neural network model
 def train_model(param, model, device, dataloaders, num_epochs, num_classes, trial=None):
