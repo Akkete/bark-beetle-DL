@@ -280,11 +280,35 @@ def test_model(model, device, test_dl, num_classes):
     recall = recall_score(ground_truths, predictions, average=None, labels=list(range(num_classes)), zero_division=0)
     f1 = f1_score(ground_truths, predictions, average=None, labels=list(range(num_classes)), zero_division=0)
 
-
-
     return oa, precision, recall, f1
 
 
+def get_outputs(model: nn.Module, dataloader: DataLoader, device):
+    model.eval()
+    outputs_list = []
+    predictions_list = []
+    labels_list = []
+    tree_ids_list = []
+    with torch.no_grad():
+        for images, labels, tree_ids in dataloader:
+            images, labels = images.to(device), labels.to(device)
+            outputs = model(images)
+            outputs = outputs.cpu().detach().numpy()
+            outputs_list.append(outputs)
+            labels = labels.cpu().numpy()
+            labels = labels.reshape((len(labels), 1))
+            labels_list.append(labels)
+            tree_ids = tree_ids.cpu().numpy()
+            tree_ids = tree_ids.reshape((len(tree_ids), 1))
+            tree_ids_list.append(tree_ids)
+            predictions = np.argmax(outputs, axis=1)
+            predictions = predictions.reshape((len(predictions), 1))
+            predictions_list.append(predictions)
+    outputs = np.vstack(outputs_list)
+    predictions = np.vstack(predictions_list)
+    labels = np.vstack(labels_list)
+    tree_ids = np.vstack(tree_ids_list)
+    return outputs, predictions, labels, tree_ids
 
 
 def imshow(inp, n, folder, title=None):
@@ -301,8 +325,6 @@ def imshow(inp, n, folder, title=None):
     #plt.pause(0.001)            # pause a bit so that plots are updated
     plt.savefig(folder + '/train_data_sample.jpg')
     plt.close()
-
-
 
 
 # Model visualization (RGB)

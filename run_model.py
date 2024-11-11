@@ -1,4 +1,4 @@
-from model import create_datasets, load_data, train_model, test_model, imshow, visualize_model, get_representations, plot_representations, get_tsne
+from model import create_datasets, load_data, train_model, test_model, imshow, visualize_model, get_representations, plot_representations, get_tsne, get_outputs
 from datetime import datetime
 import torch
 from torch import nn
@@ -181,6 +181,16 @@ def main():
     test_dl = DataLoader(test_dataset, batch_size=4)
     best_loss_oa, best_loss_precision, best_loss_recall, best_loss_f1 = test_model(model, device, test_dl, num_classes)
 
+    test_dl2 = DataLoader(test_dataset, batch_size=4)
+    outputs, predictions, ground_truths, tree_ids = get_outputs(model, test_dl2, device)
+
+    if not os.path.exists(os.path.join(result_path, 'preds')):
+        os.mkdir(os.path.join(result_path, 'preds'))
+    np.save(result_path + "/preds/outputs.npy", outputs)
+    np.save(result_path + "/preds/predictions.npy", predictions)
+    np.save(result_path + "/preds/ground_truths.npy", ground_truths)
+    np.save(result_path + "/preds/tree_ids.npy", tree_ids)
+    
 
     # Visualize images (ONLY RGB)
     if datatype == 'rgb':
