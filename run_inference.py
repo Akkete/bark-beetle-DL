@@ -101,7 +101,7 @@ val_label_dir = os.path.join(datadir, "val_labels.csv")
 
 if weights:
     # Load model
-    model.load_state_dict(torch.load(weights))
+    model.load_state_dict(torch.load(weights, weights_only=True))
 else:
         print("Using randomly initialized model.")
 
