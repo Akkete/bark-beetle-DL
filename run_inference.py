@@ -7,11 +7,12 @@ from torch.utils.data import DataLoader
 from torch import nn
 import yaml
 import timm
-from torchvision import models
+from torchvision import models, transforms
 
 from cnns import CNN2D, CNN1_3D, CNN2_3D, CNN3_3D, CNN4_3D, CNN1_2D3D, CNN2_2D3D, Hyper3DNet
 from model import create_datasets, test_model, get_outputs
 from run_model import create_exp_dir
+from combination_dataset import CombinationDataset
 
 
 parser = argparse.ArgumentParser()
@@ -90,14 +91,8 @@ else:
 
 model.to(device)
 
-train_img_dir = os.path.join(datadir, "train")
-train_label_dir = os.path.join(datadir, "train_labels.csv")
-
-test_img_dir = os.path.join(datadir, "test")
-test_label_dir = os.path.join(datadir, "test_labels.csv")
-
-val_img_dir = os.path.join(datadir, "val")
-val_label_dir = os.path.join(datadir, "val_labels.csv")
+inference_img_dir = os.path.join(datadir, "inference")
+inference_label_dir = os.path.join(datadir, "inference_labels.csv")
 
 if weights:
     # Load model
@@ -105,23 +100,13 @@ if weights:
 else:
         print("Using randomly initialized model.")
 
-train_dataset, test_dataset, val_dataset = create_datasets(
-        train_img_dir, 
-        train_label_dir, 
-        test_img_dir, 
-        test_label_dir, 
-        val_img_dir, 
-        val_label_dir, 
-        img_size, 
-        data_augmentation=False,
-        mode=datatype,
-    )
+inference_dataset = CombinationDataset(inference_img_dir, None, None, inference_label_dir, channels=in_channels, img_size=img_size, transform=transforms.ToTensor())
 
-test_dl = DataLoader(test_dataset, batch_size=4)
-best_loss_oa, best_loss_precision, best_loss_recall, best_loss_f1 = test_model(model, device, test_dl, num_classes)
+inference_dl = DataLoader(inference_dataset, batch_size=4)
+best_loss_oa, best_loss_precision, best_loss_recall, best_loss_f1 = test_model(model, device, inference_dl, num_classes)
 
-test_dl2 = DataLoader(test_dataset, batch_size=4)
-outputs, predictions, ground_truths, tree_ids = get_outputs(model, test_dl2, device)
+inference_dl2 = DataLoader(inference_dataset, batch_size=4)
+outputs, predictions, ground_truths, tree_ids = get_outputs(model, inference_dl2, device)
 
 if not os.path.exists(os.path.join(result_path, 'preds')):
     os.mkdir(os.path.join(result_path, 'preds'))
