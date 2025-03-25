@@ -17,6 +17,7 @@ def get_args():
     parser.add_argument('--optimizer_output_dir', default='optimizer_outputs', help='Output dir for optimizer results.')
     parser.add_argument('--no-data-augmentation', action='store_true', help='Do not apply data-augmentation.')
     parser.add_argument('--img-size', help='Override image size.')
+    parser.add_argument('--data-yaml', default='data.yaml', help='Data label info. Default=data.yaml')
 
     parser.add_argument(
         "opts",

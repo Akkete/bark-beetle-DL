@@ -77,7 +77,7 @@ def objective(trial, result_path):
     weights = args.weights
 
     datadir = args.datadir
-    with open('data.yaml', 'r') as file:
+    with open(args.data_yaml, 'r') as file:
         content = yaml.safe_load(file)
         num_classes = content.get('nc')
 
@@ -185,7 +185,7 @@ def objective(trial, result_path):
 
     torch.save(model.state_dict(), result_path+ "/batchsize" + str(params["train_batch_size"]) + "_LR" + str(params["learning_rate"]) + "_WD" + str(params["weight_decay"]) + 'trained_model.pth')
     
-    with open('data.yaml', 'r') as file:
+    with open(args.data_yaml, 'r') as file:
         content = yaml.safe_load(file)
         classes = content.get('names')
 

@@ -26,6 +26,7 @@ parser.add_argument('--device', default='cuda', help='Device: cuda or cpu.')
 parser.add_argument('--exp', default='', help='Name of experiment.')
 parser.add_argument('--output_dir', default='outputs', help='Output dir for results.')
 parser.add_argument('--img-size', help='Override image size.')
+parser.add_argument('--data-yaml', default='data.yaml', help='Data label info. Default=data.yaml')
 
 args = parser.parse_args()
 
@@ -41,7 +42,7 @@ weights = args.weights
 
 datadir = args.datadir
 
-with open('data.yaml', 'r') as file:
+with open(args.data_yaml, 'r') as file:
     content = yaml.safe_load(file)
     num_classes = content.get('nc')
 

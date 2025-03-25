@@ -74,7 +74,7 @@ def main():
 
     datadir = args.datadir
 
-    with open('data.yaml', 'r') as file:
+    with open(args.data_yaml, 'r') as file:
         content = yaml.safe_load(file)
         num_classes = content.get('nc')
 
@@ -231,7 +231,7 @@ def main():
     torch.save(model.state_dict(), result_path+'/weights/last.pth')
 
     # Print the accuracies on the test set
-    with open('data.yaml', 'r') as file:
+    with open(args.data_yaml, 'r') as file:
         content = yaml.safe_load(file)
         classes = content.get('names')
 
