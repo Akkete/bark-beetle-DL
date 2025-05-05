@@ -95,6 +95,13 @@ model.to(device)
 inference_img_dir = os.path.join(datadir, "inference")
 inference_label_dir = os.path.join(datadir, "inference_labels.csv")
 
+# Use test folder if inference folder doesn't exist
+if not (
+    os.path.exists(inference_img_dir) and os.path.exists(inference_label_dir)
+):
+    inference_img_dir = os.path.join(datadir, "test")
+    inference_label_dir = os.path.join(datadir, "test_labels.csv")
+
 if weights:
     # Load model
     model.load_state_dict(torch.load(weights, weights_only=True))
