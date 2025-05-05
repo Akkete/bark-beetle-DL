@@ -415,7 +415,8 @@ def get_tsne(data, n_components = 2, n_images = None):
     if n_images is not None:
         data = data[:n_images]
 
-    tsne = manifold.TSNE(n_components = n_components, random_state = 0)
+    perplexity = min(data.shape[0]-1, 30) # perplexity must be smaller than number of samples, else 30 is the default
+    tsne = manifold.TSNE(n_components = n_components, random_state = 0, perplexity=perplexity)
     tsne_data = tsne.fit_transform(data)
     return tsne_data
 
