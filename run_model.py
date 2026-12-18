@@ -94,9 +94,10 @@ def main():
 
     # use GPU if available
     if torch.cuda.is_available():
+        print("Cuda available. Using GPU.")
         device = args.device
     else:
-        print("Cuda not available. Using cpu instead.")
+        print("Cuda not available. Using CPU instead.")
         device = "cpu"
 
     # HERE fix ALL seeds!
@@ -130,7 +131,6 @@ def main():
         model = models.vgg16_bn()
         model.features[0] = nn.Conv2d(in_channels, 64, kernel_size=(3,3), stride=(1, 1), padding=(1, 1))
         model.classifier[6] = torch.nn.Linear(4096, num_classes) # for vgg
-
     elif model_str == 'vit':
         img_size = 224
         model = timm.create_model('vit_small_patch16_224', num_classes=num_classes, pretrained=False, in_chans=in_channels) 
@@ -149,6 +149,11 @@ def main():
 
     val_img_dir = os.path.join(datadir, "val")
     val_label_dir = os.path.join(datadir, "val_labels.csv")
+
+    # Use multiple GPU's if available
+    if torch.cuda.device_count() > 1:
+        print('Use multiple GPUs')
+        model = nn.DataParallel(model)
 
     if weights:
         # Load model
@@ -175,40 +180,10 @@ def main():
         data_augmentation=do_data_augmentation,
         mode=datatype,
     )
+    dataloaders = load_data(train_dataset, val_dataset, batch_size)
 
     # Number of input channels
     in_channels = train_dataset[0][0].shape[0]
-
-
-    # Use multiple GPU's if available
-    if torch.cuda.device_count() > 1:
-        print('Use multiple GPUs')
-        model = nn.DataParallel(model)
-
-    param = {
-                'learning_rate': learning_rate,
-                'train_batch_size': batch_size,
-                'weight_decay': weight_decay,
-                }
-
-    dataloaders = load_data(train_dataset, val_dataset, batch_size)
-    # Number of trainable parameters
-    #print(sum(p.numel() for p in model.parameters() if p.requires_grad))
-    model, loss_hist, val_loss, optim_wts, best_model_loss_wts, best_model_acc_wts = train_model(param, model, device, dataloaders, epochs, num_classes)
-
-    test_dl = DataLoader(test_dataset, batch_size=4)
-    best_loss_oa, best_loss_precision, best_loss_recall, best_loss_f1 = test_model(model, device, test_dl, num_classes)
-
-    test_dl2 = DataLoader(test_dataset, batch_size=4)
-    outputs, predictions, ground_truths, tree_ids = get_outputs(model, test_dl2, device)
-
-    if not os.path.exists(os.path.join(result_path, 'preds')):
-        os.mkdir(os.path.join(result_path, 'preds'))
-    np.save(result_path + "/preds/outputs.npy", outputs)
-    np.save(result_path + "/preds/predictions.npy", predictions)
-    np.save(result_path + "/preds/ground_truths.npy", ground_truths)
-    np.save(result_path + "/preds/tree_ids.npy", tree_ids)
-    
 
     # Visualize images (ONLY RGB)
     if datatype == 'rgb':
@@ -220,8 +195,20 @@ def main():
 
     # Print model architecture
     print(model)
-    # Load model to device
-    model = model.to(device)
+
+    # Print number of trainable parameters
+    print(sum(p.numel() for p in model.parameters() if p.requires_grad))
+
+    # Train the model
+    param = {
+        'learning_rate': learning_rate,
+        'train_batch_size': batch_size,
+        'weight_decay': weight_decay,
+    }
+    model, loss_hist, val_loss, optim_wts, best_model_loss_wts, best_model_acc_wts = train_model(param, model, device, dataloaders, epochs, num_classes)
+    
+    # Print model architecture
+    print(model)
 
     # plot validation and training loss
     plt.figure()
@@ -234,6 +221,24 @@ def main():
     #plt.show()
     plt.savefig(result_path + '/curve.png')
     plt.close()
+    gc.collect()
+
+    # Test the model
+    test_dl = DataLoader(test_dataset, batch_size=4)
+    best_loss_oa, best_loss_precision, best_loss_recall, best_loss_f1 = test_model(model, device, test_dl, num_classes)
+
+    # Store predictions
+    test_dl2 = DataLoader(test_dataset, batch_size=4)
+    outputs, predictions, ground_truths, tree_ids = get_outputs(model, test_dl2, device)
+    if not os.path.exists(os.path.join(result_path, 'preds')):
+        os.mkdir(os.path.join(result_path, 'preds'))
+    np.save(result_path + "/preds/outputs.npy", outputs)
+    np.save(result_path + "/preds/predictions.npy", predictions)
+    np.save(result_path + "/preds/ground_truths.npy", ground_truths)
+    np.save(result_path + "/preds/tree_ids.npy", tree_ids)
+
+    # Load model to device
+    model = model.to(device)
 
     if not os.path.exists(os.path.join(result_path, 'weights')):
         os.mkdir(os.path.join(result_path, 'weights'))
