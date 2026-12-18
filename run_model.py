@@ -4,6 +4,7 @@ import torch
 from torch import nn
 import sys
 import os
+import gc
 import numpy as np
 from cnns import CNN2D, CNN1_3D, CNN2_3D, CNN3_3D, CNN4_3D, CNN1_2D3D, CNN2_2D3D, Hyper3DNet
 import pandas as pd
@@ -262,6 +263,7 @@ def main():
     outputs, predictions, labels, id = get_representations(model, test_dl, device)
     output_tsne_data = get_tsne(outputs)
     plot_representations(output_tsne_data, labels, classes, result_path, "val_loss")
+    gc.collect()
 
     model.load_state_dict(best_model_acc_wts)
     best_acc_oa, best_acc_precision, best_acc_recall, best_acc_f1 = test_model(model, device, test_dl, num_classes)
@@ -278,6 +280,7 @@ def main():
     outputs, predictions, labels, id = get_representations(model, test_dl, device)
     output_tsne_data = get_tsne(outputs)
     plot_representations(output_tsne_data, labels, classes, result_path, "val_acc")
+    gc.collect()
 
     model.load_state_dict(optim_wts)
     optim_oa, optim_precision, optim_recall, optim_f1 = test_model(model, device, test_dl, num_classes)
