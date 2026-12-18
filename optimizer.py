@@ -147,9 +147,9 @@ def objective(trial, result_path):
     in_channels = train_dataset[0][0].shape[0]
 
     # Use multiple GPU's if available
-    if torch.cuda.device_count() > 1:
-        print('Use multiple GPUs')
-        model = nn.DataParallel(model)
+    # if torch.cuda.device_count() > 1:
+    #     print('Use multiple GPUs')
+    #     model = nn.DataParallel(model)
 
     params = {
             'learning_rate': trial.suggest_float('learning_rate', 1e-7, 1e-4, log=True),
@@ -162,10 +162,12 @@ def objective(trial, result_path):
     #print(sum(p.numel() for p in model.parameters() if p.requires_grad))
     model, loss_hist, val_loss, optim_wts, best_model_loss_wts, best_model_acc_wts = train_model(params, model, device, dataloaders, epochs, num_classes, trial=trial)
     
+    model.to(device)
+
     # Use multiple GPU's if available
-    if torch.cuda.device_count() > 1:
-        print('Use multiple GPUs')
-        model = nn.DataParallel(model)
+    # if torch.cuda.device_count() > 1:
+    #     print('Use multiple GPUs')
+    #     model = nn.DataParallel(model)
     
     test_dl = DataLoader(test_dataset, batch_size=4)
     oa, precision, recall, f1 = test_model(model, device, test_dl, num_classes)
