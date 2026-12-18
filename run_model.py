@@ -10,12 +10,16 @@ from cnns import CNN2D, CNN1_3D, CNN2_3D, CNN3_3D, CNN4_3D, CNN1_2D3D, CNN2_2D3D
 import pandas as pd
 import torchvision
 from torchvision import models, transforms
-import matplotlib.pyplot as plt
 from torchvision.models import VGG16_BN_Weights
 from torch.utils.data import DataLoader
 import yaml
 import timm
 from utils.get_args import get_args
+
+import matplotlib
+matplotlib.use("Agg")
+
+import matplotlib.pyplot as plt
 
 
 def clock():
