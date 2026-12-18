@@ -15,6 +15,7 @@ from torch.utils.data.sampler import SubsetRandomSampler
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import gc
 import os
 import sys
 from datetime import datetime
@@ -187,6 +188,8 @@ def objective(trial, result_path):
     #plt.show()
     plt.savefig(result_path+ "/batchsize" + str(params["train_batch_size"]) + "_LR" + str(params["learning_rate"]) + "_WD" + str(params["weight_decay"]) + '_curve.png')
     plt.close()
+    gc.collect()
+
 
     torch.save(model.state_dict(), result_path+ "/batchsize" + str(params["train_batch_size"]) + "_LR" + str(params["learning_rate"]) + "_WD" + str(params["weight_decay"]) + 'trained_model.pth')
     
@@ -217,7 +220,11 @@ def main():
     result_path = create_exp_dir(args)
         
     optuna.logging.get_logger("optuna").addHandler(logging.StreamHandler(sys.stdout))
-    study = optuna.create_study(direction="minimize", sampler=optuna.samplers.TPESampler(),pruner=optuna.pruners.HyperbandPruner(min_resource=3,  max_resource=args.epochs))
+    study = optuna.create_study(
+        direction="minimize", 
+        sampler=optuna.samplers.TPESampler(),
+        pruner=optuna.pruners.HyperbandPruner(min_resource=3,  max_resource=args.epochs)
+    )
     study.optimize(lambda trial: objective(trial, result_path), n_trials=200)
 
     # Create a dataframe from the study.
