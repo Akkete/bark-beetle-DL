@@ -169,11 +169,14 @@ def objective(trial, result_path):
     #     print('Use multiple GPUs')
     #     model = nn.DataParallel(model)
     
+    print("Create dataloader")
     test_dl = DataLoader(test_dataset, batch_size=4)
+    print("Test model")
     oa, precision, recall, f1 = test_model(model, device, test_dl, num_classes)
     #score = np.mean(f1) # optimize mean f1 score between classes
     epoch, score = val_loss[-1]
-    
+    print("Done")
+
     plt.figure()
     plt.title('Loss')
     plt.xlabel('Epoch')
