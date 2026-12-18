@@ -102,6 +102,11 @@ if not (
     inference_img_dir = os.path.join(datadir, "test")
     inference_label_dir = os.path.join(datadir, "test_labels.csv")
 
+# Use multiple GPU's if available
+if torch.cuda.device_count() > 1:
+    print('Use multiple GPUs')
+    model = nn.DataParallel(model)
+
 if weights:
     # Load model
     model.load_state_dict(torch.load(weights, weights_only=True))
