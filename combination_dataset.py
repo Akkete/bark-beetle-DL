@@ -15,6 +15,7 @@ from PIL import Image, ImageEnhance
 import cv2
 import rasterio
 import torchvision
+import re
 
 # data frame to csv for creating a torch Dataset
 class CombinationDataset(Dataset):
@@ -87,10 +88,10 @@ class CombinationDataset(Dataset):
     
 def groupById(dataframe): 
     return pd.DataFrame(dataframe.groupby(
-        dataframe
-            .applymap(lambda filename: filename.split('id'))
-            .iloc[:,0].map(lambda string: string[1])
-    )) 
+        dataframe.iloc[:, 0].map(
+            lambda filename: re.search(r'id([0-9]+)', filename).group(1)
+        )
+    ))
 
 def groupByN(dataframe): 
     return pd.DataFrame(dataframe.groupby(
@@ -215,7 +216,9 @@ def rgb_df(rgb_dir, img_size):
     rgb_images['filename'] = os.listdir(rgb_dir)
 
     # id's of each image
-    rgb_images['id'] = rgb_images['filename'].map(lambda fn: int(filter_ints(fn.split('id')[1])))
+    rgb_images['id'] = rgb_images['filename'].map(
+        lambda fn: int(re.search(r'id([0-9]+)', fn).group(1))
+    )
     
     
     # Map corresponding images to arrays with values between [0, 1]
