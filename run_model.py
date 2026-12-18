@@ -71,7 +71,13 @@ def main():
 
     # Create experiment directory
     result_path = create_exp_dir(args)
-        
+
+    # Write args to text file
+    with open(result_path + '/args.txt', 'w') as file:
+        for arg, value in vars(args).items():
+            file.write(f"{arg}: {value}\n")
+
+    # Parameters for model initialization
     seed = int(args.seed)
     datatype = args.datatype
     model_str = args.model
@@ -297,11 +303,7 @@ def main():
     outputs, predictions, labels, id = get_representations(model, test_dl, device)
     output_tsne_data = get_tsne(outputs)
     plot_representations(output_tsne_data, labels, classes, result_path, "end_of_training")
-
-    # Write args to text file
-    with open(result_path + '/args.txt', 'w') as file:
-        for arg, value in vars(args).items():
-            file.write(f"{arg}: {value}\n")
+    gc.collect()
 
     print("Script ended at: ")
     clock()
