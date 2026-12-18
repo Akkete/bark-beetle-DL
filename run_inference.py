@@ -106,7 +106,7 @@ if weights:
     # Load model
     model.load_state_dict(torch.load(weights, weights_only=True))
 else:
-        print("Using randomly initialized model.")
+    print("Using randomly initialized model.")
 
 inference_dataset = CombinationDataset(inference_img_dir, None, None, inference_label_dir, channels=in_channels, img_size=img_size, transform=transforms.ToTensor())
 

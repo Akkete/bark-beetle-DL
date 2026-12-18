@@ -21,6 +21,7 @@ def clock():
     now = datetime.now()
     print("Time: ", now)
 
+
 def create_exp_dir(args):
     # user defined experiment name
     if args.exp:
@@ -59,19 +60,21 @@ def main():
     print("Script started at: ")
     clock()
 
+    # Get arguments
     args = get_args()
     print(args)
 
+    # Create output directory
     if not os.path.exists(args.output_dir):
         os.mkdir(args.output_dir)
 
+    # Create experiment directory
     result_path = create_exp_dir(args)
         
     seed = int(args.seed)
     datatype = args.datatype
     model_str = args.model
     weights = args.weights
-
     datadir = args.datadir
 
     with open(args.data_yaml, 'r') as file:
@@ -85,7 +88,7 @@ def main():
         print("Cuda not available. Using cpu instead.")
         device = "cpu"
 
-    #HERE fix ALL seeds!
+    # HERE fix ALL seeds!
     torch.manual_seed(seed)
     torch.cuda.manual_seed(seed)
     torch.cuda.manual_seed_all(seed)
@@ -94,6 +97,7 @@ def main():
 
     torch.backends.cudnn.deterministic = True # only uses deterministic convolution algorithms
 
+    # Determine number of input channels and default image size based on datatype
     if datatype == 'rgb':
         in_channels = 3
         img_size = 150
@@ -122,8 +126,10 @@ def main():
     else: 
         model = eval(model_str)(in_channels=in_channels, num_classes=num_classes)
 
+    # Load model to device
     model.to(device)
 
+    # Define data directory paths
     train_img_dir = os.path.join(datadir, "train")
     train_label_dir = os.path.join(datadir, "train_labels.csv")
 
@@ -146,6 +152,7 @@ def main():
     weight_decay = float(args.weight_decay)
     do_data_augmentation = not args.no_data_augmentation
 
+    # Create datasets
     train_dataset, test_dataset, val_dataset = create_datasets(
         train_img_dir, 
         train_label_dir, 
@@ -200,6 +207,7 @@ def main():
         out = torchvision.utils.make_grid(images)    
         imshow(out, 1, result_path, title=[round(float(x)) for x in labels])
 
+    # Print model architecture
     print(model)
     # Load model to device
     model = model.to(device)
